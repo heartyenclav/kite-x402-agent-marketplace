@@ -7,8 +7,12 @@ import { PaymentHistory } from './components/PaymentHistory';
 import { PassportModal } from './components/PassportModal';
 import { useMarketplace } from './hooks/useMarketplace';
 
+type Tab = 'marketplace' | 'playground' | 'developer' | 'history';
+
+const TABS: readonly Tab[] = ['marketplace', 'playground', 'developer', 'history'];
+
 export const App: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'marketplace' | 'playground' | 'developer' | 'history'>('marketplace');
+  const [activeTab, setActiveTab] = useState<Tab>(TABS[0]);
 
   const {
     agents,
@@ -27,6 +31,11 @@ export const App: React.FC = () => {
     refreshAgents,
   } = useMarketplace();
 
+  const handleSelectAgent = (agent: (typeof agents)[number]) => {
+    setActiveAgent(agent);
+    setActiveTab('playground');
+  };
+
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans">
       <Header
@@ -41,10 +50,7 @@ export const App: React.FC = () => {
         {activeTab === 'marketplace' && (
           <AgentCatalog
             agents={agents}
-            onSelectAgent={(agent) => {
-              setActiveAgent(agent);
-              setActiveTab('playground');
-            }}
+            onSelectAgent={handleSelectAgent}
           />
         )}
 
