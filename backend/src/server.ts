@@ -21,10 +21,20 @@ app.use(
 
 app.use(express.json());
 
+const MAX_REQUEST_ID_LENGTH = 128;
+
+const resolveRequestId = (headerValue: string | undefined): string => {
+  const candidate = headerValue?.trim();
+  if (candidate && candidate.length <= MAX_REQUEST_ID_LENGTH) {
+    return candidate;
+  }
+  return crypto.randomUUID();
+};
+
 // X-Response-Time & X-Request-ID timing middleware
 app.use((req, res, next) => {
   const start = performance.now();
-  const requestId = req.header('X-Request-ID') || crypto.randomUUID();
+  const requestId = resolveRequestId(req.header('X-Request-ID'));
   res.setHeader('X-Request-ID', requestId);
   res.on('finish', () => {
     const duration = performance.now() - start;
