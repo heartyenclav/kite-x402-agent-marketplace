@@ -8,17 +8,30 @@ export interface AuthenticatedX402Request extends Request {
   agentPriceUsd?: number;
 }
 
+function extractPaymentSignature(req: AuthenticatedX402Request): string | undefined {
+  const raw = req.header('Payment-Signature') || req.header('X-Payment') || req.body?.paymentSignature;
+  if (typeof raw !== 'string') {
+    return undefined;
+  }
+  const trimmed = raw.trim();
+  return trimmed.length > 0 ? trimmed : undefined;
+}
+
+function sendAgentNotFound(res: Response, agentId: string | undefined): void {
+  res.status(404).json({ error: 'agent_not_found', message: `No agent registered with ID: ${agentId}` });
+}
+
 export function x402PaymentGate(req: AuthenticatedX402Request, res: Response, next: NextFunction): void {
   const agentId = req.params.agentId || req.body?.agentId;
   const agent = catalog.getAgent(agentId);
 
   if (!agent) {
-    res.status(404).json({ error: 'agent_not_found', message: `No agent registered with ID: ${agentId}` });
+    sendAgentNotFound(res, agentId);
     return;
   }
 
   req.agentPriceUsd = agent.priceUsd;
-  const signature = req.header('Payment-Signature') || req.header('X-Payment') || req.body?.paymentSignature;
+  const signature = extractPaymentSignature(req);
 
   // 1. Missing payment -> Issue x402 HTTP 402 Payment Required challenge
   if (!signature) {
