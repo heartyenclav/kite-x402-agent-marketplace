@@ -56,13 +56,14 @@ export function useMarketplace() {
 
   // Execute x402 Query
   const sendQuery = async (prompt: string) => {
-    if (!activeAgent || !prompt.trim() || isLoading) return;
+    const trimmedPrompt = prompt.trim();
+    if (!activeAgent || !trimmedPrompt || isLoading) return;
 
     const userMsgId = 'msg_' + Date.now();
     const userMsg: ChatMessage = {
       id: userMsgId,
       role: 'user',
-      content: prompt,
+      content: trimmedPrompt,
       timestamp: Date.now(),
     };
 
@@ -85,7 +86,7 @@ export function useMarketplace() {
       let res = await fetch(`/api/agents/${activeAgent.id}/query`, {
         method: 'POST',
         headers,
-        body: JSON.stringify({ prompt, payerAddress: passport.userAddress }),
+        body: JSON.stringify({ prompt: trimmedPrompt, payerAddress: passport.userAddress }),
       });
 
       // 2. If 402 Payment Required returned:
@@ -116,7 +117,7 @@ export function useMarketplace() {
         res = await fetch(`/api/agents/${activeAgent.id}/query`, {
           method: 'POST',
           headers,
-          body: JSON.stringify({ prompt, payerAddress: passport.userAddress }),
+          body: JSON.stringify({ prompt: trimmedPrompt, payerAddress: passport.userAddress }),
         });
       }
 
@@ -173,41 +174,4 @@ export function useMarketplace() {
   };
 
   // Toggle or configure Passport
-  const authorizePassport = (budgetCents: number) => {
-    setPassport({
-      userAddress: DEFAULT_USER_WALLET,
-      authorized: true,
-      dailyBudgetCents: budgetCents,
-      remainingCents: budgetCents,
-      expiresAt: Date.now() + 86400 * 1000,
-      signature: '0x' + Array.from({ length: 130 }, () => Math.floor(Math.random() * 16).toString(16)).join(''),
-    });
-    setIsPassportModalOpen(false);
-  };
-
-  const revokePassport = () => {
-    setPassport((prev) => ({
-      ...prev,
-      authorized: false,
-      signature: undefined,
-    }));
-  };
-
-  return {
-    agents,
-    activeAgent,
-    setActiveAgent,
-    messages,
-    receipts,
-    isLoading,
-    passport,
-    userBalance,
-    isPassportModalOpen,
-    setIsPassportModalOpen,
-    sendQuery,
-    authorizePassport,
-    revokePassport,
-    refreshAgents,
-    refreshReceipts,
-  };
-}
+  const authorizePas
