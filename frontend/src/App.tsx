@@ -31,7 +31,11 @@ export const App: React.FC = () => {
     refreshAgents,
   } = useMarketplace();
 
-  const handleSelectAgent = (agent: (typeof agents)[number]) => {
+  const handleSelectAgent = (agent: (typeof agents)[number] | null | undefined) => {
+    if (!agent) {
+      return;
+    }
+
     setActiveAgent(agent);
     setActiveTab('playground');
   };
