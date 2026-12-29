@@ -92,9 +92,10 @@ class AgentCatalog {
 
   public recordQuery(agentId: string) {
     const agent = this.agents.get(agentId);
-    if (agent) {
-      agent.totalQueries += 1;
+    if (!agent) {
+      return;
     }
+    agent.totalQueries += 1;
   }
 }
 
