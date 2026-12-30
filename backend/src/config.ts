@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 dotenv.config();
 
-const configSchema = z.object({
+export const configSchema = z.object({
   port: z.coerce.number().default(4001),
   kiteNetwork: z.enum(['mainnet', 'testnet']).default('testnet'),
   kiteRpcUrl: z.string().url().default('https://rpc-testnet.gokite.ai'),
@@ -17,7 +17,13 @@ const configSchema = z.object({
   defaultPriceUsd: z.coerce.number().min(0.0001).default(0.002),
 });
 
-export const config = configSchema.parse({
+export type Config = z.infer<typeof configSchema>;
+
+export function validateConfig(raw: Record<string, unknown>): Config {
+  return configSchema.parse(raw);
+}
+
+export const config = validateConfig({
   port: process.env.PORT,
   kiteNetwork: process.env.KITE_NETWORK,
   kiteRpcUrl: process.env.KITE_RPC_URL,
