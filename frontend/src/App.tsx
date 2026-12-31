@@ -7,12 +7,21 @@ import { PaymentHistory } from './components/PaymentHistory';
 import { PassportModal } from './components/PassportModal';
 import { useMarketplace } from './hooks/useMarketplace';
 
-type Tab = 'marketplace' | 'playground' | 'developer' | 'history';
+const TAB_ITEMS = [
+  { id: 'marketplace', label: 'Marketplace' },
+  { id: 'playground', label: 'Playground' },
+  { id: 'developer', label: 'Developer' },
+  { id: 'history', label: 'History' },
+] as const;
 
-const TABS: readonly Tab[] = ['marketplace', 'playground', 'developer', 'history'];
+type Tab = (typeof TAB_ITEMS)[number]['id'];
+
+const DEFAULT_TAB: Tab = TAB_ITEMS[0].id;
+
+const isSelectableAgent = <T,>(agent: T | null | undefined): agent is T => agent != null;
 
 export const App: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<Tab>(TABS[0]);
+  const [activeTab, setActiveTab] = useState<Tab>(DEFAULT_TAB);
 
   const {
     agents,
@@ -32,7 +41,7 @@ export const App: React.FC = () => {
   } = useMarketplace();
 
   const handleSelectAgent = (agent: (typeof agents)[number] | null | undefined) => {
-    if (!agent) {
+    if (!isSelectableAgent(agent)) {
       return;
     }
 
