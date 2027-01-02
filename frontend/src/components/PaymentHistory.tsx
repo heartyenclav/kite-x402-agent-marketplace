@@ -2,10 +2,29 @@ import React from 'react';
 import { PaymentReceipt } from '../types';
 import { ExternalLink, Receipt, CheckCircle } from 'lucide-react';
 
+/**
+ * Props for {@link PaymentHistory}.
+ */
 interface PaymentHistoryProps {
+  /**
+   * Ordered list of x402 payment receipts to render in the settlement ledger.
+   * Rows are keyed by `paymentId`; hashes and addresses are truncated for display.
+   */
   receipts: PaymentReceipt[];
 }
 
+/**
+ * Renders the on-chain settlement ledger for x402 micropayments on Kite Testnet
+ * (Chain ID 2368).
+ *
+ * Displays a table of verified receipts (tx hash, agent, payer, recipient,
+ * pieUSD amount, timestamp, and settled status). When `receipts` is empty, an
+ * empty-state prompt is shown instead of the table.
+ *
+ * @param props - Component props.
+ * @param props.receipts - Receipts to display; an empty array triggers the empty state.
+ * @returns The ledger card element.
+ */
 export const PaymentHistory: React.FC<PaymentHistoryProps> = ({ receipts }) => {
   return (
     <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6">
